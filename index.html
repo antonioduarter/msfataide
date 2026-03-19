@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Metas Serviços Financeiros – Bemol Ataíde Teive</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{background:#eef2f9;font-family:'DM Sans',sans-serif}
+    input,select{outline:none}
+    .card{background:rgba(255,255,255,0.93);border:1px solid rgba(99,155,217,0.18);border-radius:16px;backdrop-filter:blur(12px);box-shadow:0 2px 16px rgba(59,108,192,0.07)}
+    .btn-primary{color:#fff;border:none;padding:10px 20px;border-radius:10px;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:opacity .2s}
+    .btn-primary:hover{opacity:.88}
+    .tag{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;letter-spacing:.04em}
+    .row-v:hover{filter:brightness(.97)}
+    .tab-btn{transition:all .2s}
+    select option{background:#fff;color:#1e3a5f}
+  </style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect } = React;
+
+const C = {
+  bg:"#eef2f9", bgCard:"rgba(255,255,255,0.93)", border:"rgba(99,155,217,0.18)",
+  blue1:"#2563eb", blue2:"#1d4ed8", blue3:"#dbeafe", blue4:"#eff6ff",
+  sky1:"#0ea5e9",  sky2:"#0284c7",  sky3:"#e0f2fe",
+  teal1:"#0d9488", teal2:"#0f766e", teal3:"#ccfbf1",
+  amber1:"#f59e0b", amber2:"#d97706",
+  danger:"#ef4444", ok:"#22c55e",
+  text:"#1e3a5f", textSub:"#5b7fa6", muted:"#93b4d0",
+};
+
+const COLAB=[
+  {id:1,nome:"Daniel Barbosa",avatar:"DB"},
+  {id:2,nome:"Jessica Chagas",avatar:"JC"},
+  {id:3,nome:"João Tajuja",   avatar:"JT"},
+  {id:4,nome:"Lannay Santos", avatar:"LS"},
+];
+
+const TD={
+  emprestimos:{
+    label:"Empréstimos",icon:"💰",
+    accentColor:C.blue1,accentColor2:C.blue2,accentBg:C.blue3,
+    superMetaColor2:C.amber2,tipo:"valor",unidade:"R$",
+    meta:593269.65,superMeta:652596.61,
+    vendedores:[
+      {id:3,valor:72006, contratos:1,metaInd:164000,superMetaInd:null},
+      {id:1,valor:50625, contratos:1,metaInd:164000,superMetaInd:null},
+      {id:2,valor:39724, contratos:1,metaInd:164000,superMetaInd:null},
+      {id:4,valor:21445, contratos:1,metaInd:164000,superMetaInd:null},
+    ],
+    historico:[
+      {mes:"Jan",realizado:608080.61,meta:572014},
+      {mes:"Fev",realizado:646386.69,meta:652744},
+      {mes:"Mar",realizado:183800,   meta:593269.65},
+    ],
+  },
+  contas:{
+    label:"Contas Ativas",icon:"🏦",
+    accentColor:C.sky1,accentColor2:C.sky2,accentBg:C.sky3,
+    superMetaColor2:C.amber2,tipo:"quantidade",unidade:"contas",
+    meta:24,superMeta:40,
+    vendedores:[
+      {id:1,valor:0,contratos:0,metaInd:6, superMetaInd:10},
+      {id:2,valor:0,contratos:0,metaInd:6, superMetaInd:10},
+      {id:3,valor:0,contratos:0,metaInd:6, superMetaInd:10},
+      {id:4,valor:0,contratos:0,metaInd:6, superMetaInd:10},
+    ],
+    historico:[
+      {mes:"Jan",realizado:0,meta:24},
+      {mes:"Fev",realizado:0,meta:24},
+      {mes:"Mar",realizado:0,meta:24},
+    ],
+  },
+  cgi:{
+    label:"Indicação CGI",icon:"📋",
+    accentColor:C.teal1,accentColor2:C.teal2,accentBg:C.teal3,
+    superMetaColor2:C.amber2,tipo:"quantidade",unidade:"indicações",
+    meta:24,superMeta:32,
+    vendedores:[
+      {id:1,valor:0,contratos:0,metaInd:6,superMetaInd:8},
+      {id:2,valor:0,contratos:0,metaInd:6,superMetaInd:8},
+      {id:3,valor:0,contratos:0,metaInd:6,superMetaInd:8},
+      {id:4,valor:0,contratos:0,metaInd:6,superMetaInd:8},
+    ],
+    historico:[
+      {mes:"Jan",realizado:0,meta:24},
+      {mes:"Fev",realizado:0,meta:24},
+      {mes:"Mar",realizado:0,meta:24},
+    ],
+  },
+};
+
+function initVend(t){return COLAB.map(c=>({...c,...t.vendedores.find(v=>v.id===c.id)}));}
+function fmtVal(v,t){return t==="valor"?new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL",minimumFractionDigits:2}).format(v):String(v);}
+function fmtK(v,t){return t==="valor"?new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL",notation:"compact",maximumFractionDigits:1}).format(v):String(v);}
+function pct(v,t){return t===0?0:Math.min(100,Math.round((v/t)*100));}
+function getDR(){const total=26,hoje=new Date().getDate();return Math.max(1,total-Math.max(1,Math.round(hoje*(total/31))));}
+
+function RadialProgress({value,size=140,stroke=12,color}){
+  const r=(size-stroke)/2,circ=2*Math.PI*r;
+  return(<svg width={size} height={size} style={{transform:"rotate(-90deg)"}}>
+    <circle cx={size/2} cy={size/2} r={r} fill="none" stroke={C.blue3} strokeWidth={stroke}/>
+    <circle cx={size/2} cy={size/2} r={r} fill="none" stroke={color} strokeWidth={stroke}
+      strokeDasharray={circ} strokeDashoffset={circ-(value/100)*circ} strokeLinecap="round"
+      style={{transition:"stroke-dashoffset 1.1s cubic-bezier(.4,0,.2,1)"}}/>
+  </svg>);
+}
+
+function MiniBar({value,max,color,bgColor,tooltipLabel}){
+  const [h,setH]=useState(false);const w=pct(value,max);
+  return(<div style={{position:"relative"}} onMouseEnter={()=>setH(true)} onMouseLeave={()=>setH(false)}>
+    <div style={{background:bgColor||C.blue3,borderRadius:4,height:6,width:"100%",overflow:"hidden",cursor:"pointer"}}>
+      <div style={{width:`${w}%`,height:"100%",background:color,borderRadius:4,transition:"width .8s ease"}}/>
+    </div>
+    {h&&<div style={{position:"absolute",bottom:14,left:"50%",transform:"translateX(-50%)",
+      background:C.text,border:`1px solid ${color}55`,borderRadius:8,padding:"5px 10px",fontSize:11,
+      fontFamily:"DM Mono,monospace",color:"#fff",whiteSpace:"nowrap",zIndex:20,pointerEvents:"none",
+      boxShadow:"0 4px 16px rgba(37,99,235,.2)"}}>{tooltipLabel||`${w}%`}</div>}
+  </div>);
+}
+
+function HistChart({data,tipo,accentColor,accentColor2,superMetaColor2}){
+  const [tip,setTip]=useState(null);
+  const maxVal=Math.max(...data.map(d=>Math.max(d.realizado,d.meta)),1);
+  return(<div style={{position:"relative"}}>
+    <div style={{display:"flex",alignItems:"flex-end",gap:12,height:148,padding:"0 4px"}}>
+      {data.map((d,i)=>{
+        const rH=(d.realizado/maxVal)*100,mH=(d.meta/maxVal)*100,isLast=i===data.length-1;
+        return(<div key={i} style={{flex:1,display:"flex",flexDirection:"column",alignItems:"center",gap:4}}>
+          <div style={{width:"100%",display:"flex",gap:3,marginBottom:4}}>
+            <div style={{flex:1,textAlign:"center"}}>{d.realizado>0&&<div style={{fontSize:9,fontFamily:"DM Mono,monospace",color:accentColor,whiteSpace:"nowrap"}}>{fmtK(d.realizado,tipo)}</div>}</div>
+            <div style={{flex:1,textAlign:"center"}}><div style={{fontSize:9,fontFamily:"DM Mono,monospace",color:superMetaColor2,whiteSpace:"nowrap"}}>{fmtK(d.meta,tipo)}</div></div>
+          </div>
+          <div style={{width:"100%",display:"flex",alignItems:"flex-end",gap:3,height:100}}>
+            <div onMouseEnter={e=>setTip({i,type:"r",x:e.clientX,y:e.clientY,d})} onMouseMove={e=>setTip({i,type:"r",x:e.clientX,y:e.clientY,d})} onMouseLeave={()=>setTip(null)}
+              style={{flex:1,background:isLast?`linear-gradient(180deg,${accentColor},${accentColor2})`:`linear-gradient(180deg,${accentColor2},${accentColor2}88)`,
+                borderRadius:"4px 4px 0 0",height:`${Math.max(rH,d.realizado>0?4:0)}%`,minHeight:d.realizado>0?4:0,cursor:"pointer",transition:"height .8s ease",
+                border:tip&&tip.i===i&&tip.type==="r"?`1px solid ${accentColor}`:"1px solid transparent"}}/>
+            <div onMouseEnter={e=>setTip({i,type:"m",x:e.clientX,y:e.clientY,d})} onMouseMove={e=>setTip({i,type:"m",x:e.clientX,y:e.clientY,d})} onMouseLeave={()=>setTip(null)}
+              style={{flex:1,background:`linear-gradient(180deg,${superMetaColor2}99,${superMetaColor2}44)`,
+                borderRadius:"4px 4px 0 0",height:`${mH}%`,minHeight:4,cursor:"pointer",
+                border:tip&&tip.i===i&&tip.type==="m"?`1px solid ${C.amber1}`:"1px solid transparent"}}/>
+          </div>
+          <span style={{fontSize:11,color:C.textSub,fontFamily:"DM Mono,monospace"}}>{d.mes}</span>
+        </div>);
+      })}
+    </div>
+    {tip&&<div style={{position:"fixed",left:tip.x+14,top:tip.y-70,background:C.text,
+      border:`1px solid ${tip.type==="r"?accentColor:C.amber1}55`,borderRadius:10,padding:"8px 14px",
+      zIndex:9999,pointerEvents:"none",boxShadow:"0 8px 32px rgba(37,99,235,.15)",minWidth:170}}>
+      <div style={{fontSize:10,color:C.muted,textTransform:"uppercase",letterSpacing:".08em",marginBottom:4}}>{tip.d.mes} · {tip.type==="r"?"Realizado":"Meta"}</div>
+      <div style={{fontSize:15,fontWeight:700,fontFamily:"DM Mono,monospace",color:tip.type==="r"?accentColor:C.amber1}}>{fmtVal(tip.type==="r"?tip.d.realizado:tip.d.meta,tipo)}</div>
+      {tip.type==="r"&&tip.d.realizado>0&&<div style={{fontSize:11,color:C.muted,marginTop:3}}>{pct(tip.d.realizado,tip.d.meta)}% da meta</div>}
+    </div>}
+  </div>);
+}
+
+function SuperMetaBanner({tabData,progressoSuper,faltamSuper,diasRest,animado,tipo}){
+  return(<div style={{marginBottom:14,borderRadius:16,padding:"16px 22px",
+    background:"linear-gradient(135deg,rgba(245,158,11,.08),rgba(217,119,6,.03))",
+    border:"1px solid rgba(245,158,11,.28)",display:"grid",gridTemplateColumns:"auto 1fr auto auto",alignItems:"center",gap:20}}>
+    <div style={{display:"flex",alignItems:"center",gap:10}}>
+      <span style={{fontSize:20}}>⚡</span>
+      <div>
+        <div style={{fontSize:10,color:C.amber2,textTransform:"uppercase",letterSpacing:".1em",fontFamily:"DM Mono,monospace",marginBottom:2}}>Super Meta</div>
+        <div style={{fontSize:20,fontWeight:700,color:C.amber2,fontFamily:"DM Mono,monospace"}}>
+          {tipo==="valor"?fmtVal(tabData.superMeta,"valor"):`${tabData.superMeta} ${tabData.unidade}`}
+        </div>
+      </div>
+    </div>
+    <div style={{display:"flex",flexDirection:"column",gap:6}}>
+      <div style={{display:"flex",justifyContent:"space-between"}}>
+        <span style={{fontSize:11,color:C.textSub}}>Progresso para super meta</span>
+        <span style={{fontSize:11,fontFamily:"DM Mono,monospace",color:C.amber2}}>{progressoSuper}%</span>
+      </div>
+      <div style={{background:"rgba(37,99,235,.1)",borderRadius:6,height:8,overflow:"hidden"}}>
+        <div style={{width:`${animado?progressoSuper:0}%`,height:"100%",background:`linear-gradient(90deg,${C.amber2},${C.amber1})`,borderRadius:6,transition:"width 1.1s ease"}}/>
+      </div>
+      <div style={{display:"flex",alignItems:"center",gap:6,fontSize:11,color:C.textSub}}>
+        <div style={{width:12,height:2,background:tabData.accentColor}}/>
+        <span>Meta: {tipo==="valor"?fmtVal(tabData.meta,"valor"):`${tabData.meta} ${tabData.unidade}`}</span>
+        <span style={{marginLeft:8}}>•</span>
+        <span style={{color:C.amber2,marginLeft:8}}>Faltam {tipo==="valor"?fmtVal(faltamSuper,"valor"):`${faltamSuper} ${tabData.unidade}`} p/ Super</span>
+      </div>
+    </div>
+    {diasRest&&<div style={{textAlign:"center",padding:"8px 16px",background:"rgba(245,158,11,.08)",borderRadius:10,border:"1px solid rgba(245,158,11,.22)"}}>
+      <div style={{fontSize:10,color:C.amber2,textTransform:"uppercase",letterSpacing:".06em",marginBottom:2}}>Diária p/ Super</div>
+      <div style={{fontSize:14,fontWeight:700,color:C.amber2,fontFamily:"DM Mono,monospace"}}>
+        {tipo==="valor"?fmtVal(faltamSuper/diasRest,"valor"):`${Math.ceil(faltamSuper/diasRest)}/dia`}
+      </div>
+      <div style={{fontSize:10,color:C.textSub,marginTop:2}}>{diasRest} dias úteis restantes</div>
+    </div>}
+    <div style={{textAlign:"center",padding:"8px 16px",
+      background:progressoSuper>=100?`${tabData.accentColor}12`:"rgba(245,158,11,.05)",
+      borderRadius:10,border:`1px solid ${progressoSuper>=100?tabData.accentColor+"44":"rgba(245,158,11,.18)"}`}}>
+      <div style={{fontSize:22}}>{progressoSuper>=100?"🏆":progressoSuper>=80?"🔥":"🎯"}</div>
+      <div style={{fontSize:11,color:progressoSuper>=100?tabData.accentColor:C.amber2,fontWeight:600,marginTop:4}}>
+        {progressoSuper>=100?"Superada!":progressoSuper>=80?"Quase lá!":"Em andamento"}
+      </div>
+    </div>
+  </div>);
+}
+
+function ProgressCard({progresso,animado,corP,statusLabel,metaLabel,realizadoLabel,accentColor}){
+  return(<div className="card" style={{padding:"24px",display:"flex",flexDirection:"column",alignItems:"center",gap:16}}>
+    <div style={{fontSize:12,color:C.textSub,textTransform:"uppercase",letterSpacing:".08em",fontFamily:"DM Mono,monospace",alignSelf:"flex-start"}}>Progresso Mensal</div>
+    <div style={{position:"relative",width:140,height:140}}>
+      <RadialProgress value={animado?progresso:0} size={140} stroke={12} color={corP}/>
+      <div style={{position:"absolute",inset:0,display:"flex",alignItems:"center",justifyContent:"center"}}>
+        <span style={{fontSize:28,fontWeight:700,color:corP,fontFamily:"DM Mono,monospace"}}>{progresso}%</span>
+      </div>
+    </div>
+    <span className="tag" style={{background:`${corP}18`,color:corP,border:`1px solid ${corP}40`}}>{statusLabel}</span>
+    <div style={{width:"100%",display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}>
+      {[{l:"Meta",v:metaLabel,c:C.amber2},{l:"Realizado",v:realizadoLabel,c:accentColor}].map((x,i)=>(
+        <div key={i} style={{background:C.blue4,borderRadius:10,padding:"10px 12px",border:`1px solid ${C.border}`}}>
+          <div style={{fontSize:10,color:C.textSub,textTransform:"uppercase",letterSpacing:".06em"}}>{x.l}</div>
+          <div style={{fontSize:11,fontWeight:600,color:x.c,fontFamily:"DM Mono,monospace",marginTop:2}}>{x.v}</div>
+        </div>
+      ))}
+    </div>
+  </div>);
+}
+
+function HistFooter({historico,tipo,accentColor}){
+  const com=historico.filter(d=>d.realizado>0);
+  const melhor=historico.reduce((b,d)=>d.realizado>b.realizado?d:b,historico[0]);
+  const media=com.length>0?com.reduce((s,d)=>s+d.realizado,0)/com.length:0;
+  return(<div style={{marginTop:16,padding:"12px 14px",background:C.blue4,borderRadius:10,border:`1px solid ${C.border}`,display:"flex",justifyContent:"space-between"}}>
+    <div style={{fontSize:12,color:C.textSub}}>Melhor mês: <span style={{color:accentColor,fontWeight:600}}>{melhor.mes}</span></div>
+    <div style={{fontSize:12,color:C.textSub}}>Média: <span style={{color:C.text,fontWeight:600}}>{fmtK(media,tipo)}</span></div>
+  </div>);
+}
+
+function Modal({title,onClose,onConfirm,accentColor,children}){
+  return(<div style={{position:"fixed",inset:0,background:"rgba(30,58,95,.4)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:100,backdropFilter:"blur(4px)"}}>
+    <div className="card" style={{padding:28,width:360,border:`1px solid ${accentColor}44`,boxShadow:"0 24px 60px rgba(37,99,235,.15)"}}>
+      <h2 style={{fontSize:18,fontWeight:700,marginBottom:20,color:C.text}}>{title}</h2>
+      {children}
+      <div style={{display:"flex",gap:10,marginTop:22}}>
+        <button onClick={onClose} style={{flex:1,padding:"10px",background:C.blue4,border:`1px solid ${C.border}`,borderRadius:10,color:C.textSub,fontFamily:"inherit",cursor:"pointer"}}>Cancelar</button>
+        <button className="btn-primary" onClick={onConfirm} style={{flex:1,background:`linear-gradient(135deg,${accentColor},${accentColor}cc)`}}>Confirmar</button>
+      </div>
+    </div>
+  </div>);
+}
+
+function SelectField({label,value,onChange,options}){
+  return(<div style={{marginBottom:14}}>
+    <label style={{fontSize:12,color:C.textSub,display:"block",marginBottom:6,textTransform:"uppercase",letterSpacing:".06em"}}>{label}</label>
+    <select value={value} onChange={e=>onChange(e.target.value)}
+      style={{width:"100%",padding:"10px 12px",background:C.blue4,border:`1px solid ${C.border}`,borderRadius:10,color:C.text,fontFamily:"inherit",fontSize:14}}>
+      <option value="">Selecionar...</option>
+      {options.map(o=><option key={o}>{o}</option>)}
+    </select>
+  </div>);
+}
+
+function InputField({label,value,onChange,placeholder,type="text"}){
+  return(<div style={{marginBottom:6}}>
+    <label style={{fontSize:12,color:C.textSub,display:"block",marginBottom:6,textTransform:"uppercase",letterSpacing:".06em"}}>{label}</label>
+    <input type={type} value={value} onChange={e=>onChange(e.target.value)} placeholder={placeholder}
+      style={{width:"100%",padding:"10px 12px",background:C.blue4,border:`1px solid ${C.border}`,borderRadius:10,color:C.text,fontFamily:"DM Mono,monospace",fontSize:14}}/>
+  </div>);
+}
+
+function BulkEditModal({abaKey,abas,globalState,setGlobalState,onClose}){
+  const aba=abas.find(a=>a.key===abaKey);
+  const tabData=TD[abaKey];
+  const isValor=tabData.tipo==="valor";
+  const [draft,setDraft]=useState(()=>globalState[abaKey].map(v=>({...v})));
+  function handleChange(id,field,raw){const num=raw===""?0:isValor?parseFloat(raw)||0:parseInt(raw)||0;setDraft(prev=>prev.map(v=>v.id===id?{...v,[field]:num}:v));}
+  function handleSave(){setGlobalState(prev=>({...prev,[abaKey]:draft}));onClose();}
+  const total=draft.reduce((s,v)=>s+(v.valor||0),0);
+  const palette=[aba.color,C.amber1,C.blue1,C.sky1];
+  return(<div style={{position:"fixed",inset:0,background:"rgba(30,58,95,.45)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:200,backdropFilter:"blur(6px)"}}>
+    <div style={{background:"#fff",border:`1px solid ${aba.color}33`,borderRadius:20,padding:32,
+      width:"min(680px,95vw)",maxHeight:"90vh",overflow:"auto",boxShadow:"0 24px 80px rgba(37,99,235,.18)"}}>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:24}}>
+        <div>
+          <div style={{fontSize:10,color:C.textSub,textTransform:"uppercase",letterSpacing:".1em",fontFamily:"DM Mono,monospace",marginBottom:4}}>Atualização em Lote</div>
+          <h2 style={{fontSize:20,fontWeight:700,color:C.text}}>{aba.icon} {aba.label}</h2>
+        </div>
+        <button onClick={onClose} style={{background:"transparent",border:`1px solid ${C.border}`,borderRadius:8,color:C.textSub,width:32,height:32,cursor:"pointer",fontSize:15,display:"flex",alignItems:"center",justifyContent:"center"}}>✕</button>
+      </div>
+      <div style={{display:"grid",gridTemplateColumns:"36px 1fr 170px 110px",gap:12,padding:"6px 14px",marginBottom:6}}>
+        {["","Colaborador",isValor?"Realizado (R$)":"Qtd Realizada","Contratos"].map((h,i)=>(
+          <div key={i} style={{fontSize:10,color:C.muted,textTransform:"uppercase",letterSpacing:".08em",fontFamily:"DM Mono,monospace",textAlign:i>=2?"center":"left"}}>{h}</div>
+        ))}
+      </div>
+      <div style={{display:"flex",flexDirection:"column",gap:8,marginBottom:20}}>
+        {draft.map((v,i)=>{const c=palette[i%palette.length];return(
+          <div key={v.id} style={{display:"grid",gridTemplateColumns:"36px 1fr 170px 110px",gap:12,alignItems:"center",padding:"12px 14px",background:C.blue4,borderRadius:12,border:`1px solid ${c}22`}}>
+            <div style={{width:36,height:36,borderRadius:"50%",background:`${c}18`,border:`2px solid ${c}44`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:12,fontWeight:700,color:c}}>{v.avatar}</div>
+            <div style={{fontWeight:600,fontSize:14,color:C.text}}>{v.nome}</div>
+            <input type="number" min="0" value={v.valor} onChange={e=>handleChange(v.id,"valor",e.target.value)} onFocus={e=>e.target.select()}
+              style={{padding:"9px 12px",background:"#fff",border:`1px solid ${c}55`,borderRadius:10,color:c,fontFamily:"DM Mono,monospace",fontSize:14,width:"100%",textAlign:"center"}}/>
+            <input type="number" min="0" value={v.contratos} onChange={e=>handleChange(v.id,"contratos",e.target.value)} onFocus={e=>e.target.select()}
+              style={{padding:"9px 12px",background:"#fff",border:`1px solid ${C.border}`,borderRadius:10,color:C.textSub,fontFamily:"DM Mono,monospace",fontSize:14,width:"100%",textAlign:"center"}}/>
+          </div>);
+        })}
+      </div>
+      <div style={{padding:"12px 16px",background:C.blue3,borderRadius:12,border:`1px solid ${aba.color}22`,marginBottom:20,display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+        <span style={{fontSize:12,color:C.textSub,fontFamily:"DM Mono,monospace",textTransform:"uppercase",letterSpacing:".06em"}}>Total após salvar</span>
+        <span style={{fontSize:20,fontWeight:700,color:aba.color,fontFamily:"DM Mono,monospace"}}>{isValor?fmtVal(total,"valor"):`${total} ${tabData.unidade}`}</span>
+      </div>
+      <div style={{display:"flex",gap:10,alignItems:"center"}}>
+        <button onClick={()=>setDraft(prev=>prev.map(v=>({...v,valor:0,contratos:0})))}
+          style={{padding:"9px 16px",background:"transparent",border:"1px solid #ef444433",borderRadius:10,color:C.danger,fontFamily:"inherit",fontSize:13,cursor:"pointer"}}>🗑 Zerar tudo</button>
+        <div style={{flex:1}}/>
+        <button onClick={onClose} style={{padding:"10px 20px",background:C.blue4,border:`1px solid ${C.border}`,borderRadius:10,color:C.textSub,fontFamily:"inherit",cursor:"pointer"}}>Cancelar</button>
+        <button className="btn-primary" onClick={handleSave} style={{padding:"10px 28px",background:`linear-gradient(135deg,${aba.color},${aba.color}cc)`}}>✓ Salvar</button>
+      </div>
+    </div>
+  </div>);
+}
+
+function TabEmprestimos({tabData,vendedores,setVend,animado}){
+  const [showModal,setShowModal]=useState(false);
+  const [novoEmp,setNovoEmp]=useState({vendedor:"",valor:""});
+  const total=vendedores.reduce((s,v)=>s+v.valor,0);
+  const totalC=vendedores.reduce((s,v)=>s+v.contratos,0);
+  const prog=pct(total,tabData.meta),progS=pct(total,tabData.superMeta);
+  const faltam=Math.max(0,tabData.meta-total),faltamS=Math.max(0,tabData.superMeta-total);
+  const dr=getDR(),diaria=faltam/dr,diariaPV=diaria/vendedores.length;
+  const colors=[tabData.accentColor,C.amber1,C.sky1,C.teal1];
+  const corP=prog>=100?tabData.accentColor:prog>=70?C.sky1:prog>=40?C.amber1:C.danger;
+  const statusL=prog>=100?"✓ Meta Batida!":prog>=70?"No Caminho":prog>=40?"Atenção":"Abaixo";
+  function handleAdd(){
+    if(!novoEmp.vendedor||!novoEmp.valor)return;
+    const val=parseFloat(novoEmp.valor);if(isNaN(val)||val<=0)return;
+    setVend(prev=>prev.map(v=>v.nome===novoEmp.vendedor?{...v,valor:v.valor+val,contratos:v.contratos+1}:v));
+    setNovoEmp({vendedor:"",valor:""});setShowModal(false);
+  }
+  return(<>
+    <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(180px,1fr))",gap:14,marginBottom:14}}>
+      {[
+        {label:"Total Realizado",value:fmtVal(total,"valor"),sub:`de ${fmtVal(tabData.meta,"valor")}`,color:corP},
+        {label:"Contratos",value:totalC,sub:"contratos este mês",color:C.amber2},
+        {label:"Faltam (Meta)",value:fmtVal(faltam,"valor"),sub:prog>=100?"Meta superada!":"para bater a meta",color:faltam===0?tabData.accentColor:C.amber2},
+        {label:"Ticket Médio",value:fmtVal(totalC>0?total/totalC:0,"valor"),sub:"por empréstimo",color:C.sky1},
+      ].map((k,i)=>(
+        <div key={i} className="card" style={{padding:"18px 20px"}}>
+          <div style={{fontSize:11,color:C.textSub,fontFamily:"DM Mono,monospace",textTransform:"uppercase",letterSpacing:".08em",marginBottom:6}}>{k.label}</div>
+          <div style={{fontSize:22,fontWeight:700,color:k.color,letterSpacing:"-.02em"}}>{k.value}</div>
+          <div style={{fontSize:12,color:C.muted,marginTop:4}}>{k.sub}</div>
+        </div>
+      ))}
+    </div>
+    <SuperMetaBanner tabData={tabData} progressoSuper={progS} faltamSuper={faltamS} diasRest={dr} animado={animado} tipo="valor"/>
+    <div style={{display:"grid",gridTemplateColumns:"1fr 1.5fr",gap:14,marginBottom:14}}>
+      <ProgressCard progresso={prog} animado={animado} corP={corP} statusLabel={statusL}
+        metaLabel={fmtVal(tabData.meta,"valor")} realizadoLabel={fmtVal(total,"valor")} accentColor={tabData.accentColor}/>
+      <div className="card" style={{padding:"24px"}}>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:20}}>
+          <div style={{fontSize:12,color:C.textSub,textTransform:"uppercase",letterSpacing:".08em",fontFamily:"DM Mono,monospace"}}>Histórico 2026</div>
+          <div style={{display:"flex",gap:14,fontSize:11,color:C.textSub}}>
+            <span>■ <span style={{color:tabData.accentColor}}>Realizado</span></span>
+            <span>■ <span style={{color:tabData.superMetaColor2}}>Meta</span></span>
+          </div>
+        </div>
+        <HistChart data={tabData.historico} tipo="valor" accentColor={tabData.accentColor} accentColor2={tabData.accentColor2} superMetaColor2={tabData.superMetaColor2}/>
+        <HistFooter historico={tabData.historico} tipo="valor" accentColor={tabData.accentColor}/>
+      </div>
+    </div>
+    <div className="card" style={{padding:"24px"}}>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:18}}>
+        <div style={{fontSize:12,color:C.textSub,textTransform:"uppercase",letterSpacing:".08em",fontFamily:"DM Mono,monospace"}}>Ranking · Vendedores</div>
+        <div style={{fontSize:11,color:C.muted}}>⏱ {dr} dias úteis restantes</div>
+      </div>
+      <div style={{display:"grid",gridTemplateColumns:"36px 1fr 170px 120px 90px 120px",gap:14,padding:"6px 14px",marginBottom:6}}>
+        {["","Vendedor","Progresso","Realizado","Status","Diária Necessária"].map((h,i)=>(
+          <div key={i} style={{fontSize:10,color:C.muted,textTransform:"uppercase",letterSpacing:".08em",fontFamily:"DM Mono,monospace",textAlign:i>=3?"right":"left"}}>{h}</div>
+        ))}
+      </div>
+      <div style={{display:"flex",flexDirection:"column",gap:10}}>
+        {[...vendedores].sort((a,b)=>b.valor-a.valor).map((v,i)=>{
+          const c=colors[i%colors.length],p=pct(v.valor,v.metaInd);
+          const fV=Math.max(0,v.metaInd-v.valor),d=fV/dr,dOk=d<=diariaPV;
+          return(<div key={v.id} className="row-v" style={{display:"grid",gridTemplateColumns:"36px 1fr 170px 120px 90px 120px",
+            alignItems:"center",gap:14,padding:"12px 14px",borderRadius:12,transition:"background .2s",
+            background:i===0?`${tabData.accentColor}0a`:C.blue4,
+            border:i===0?`1px solid ${tabData.accentColor}30`:`1px solid ${C.border}`}}>
+            <div style={{width:36,height:36,borderRadius:"50%",background:`${c}18`,border:`2px solid ${c}44`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:12,fontWeight:700,color:c}}>{v.avatar}</div>
+            <div><div style={{fontWeight:600,fontSize:14,color:C.text}}>{v.nome}</div><div style={{fontSize:12,color:C.muted,marginTop:2}}>{v.contratos} contratos</div></div>
+            <div>
+              <div style={{display:"flex",justifyContent:"space-between",marginBottom:5}}>
+                <span style={{fontSize:11,color:C.textSub}}>{fmtVal(v.valor,"valor")}</span>
+                <span style={{fontSize:11,fontFamily:"DM Mono,monospace",color:c}}>{p}%</span>
+              </div>
+              <MiniBar value={v.valor} max={v.metaInd} color={c} bgColor={tabData.accentBg} tooltipLabel={`${fmtVal(v.valor,"valor")} / ${fmtVal(v.metaInd,"valor")} (${p}%)`}/>
+            </div>
+            <div style={{textAlign:"right"}}>
+              <div style={{fontSize:13,fontWeight:600,color:c,fontFamily:"DM Mono,monospace"}}>{fmtVal(v.valor,"valor")}</div>
+              <div style={{fontSize:10,color:C.muted,marginTop:2}}>meta {fmtVal(v.metaInd,"valor")}</div>
+            </div>
+            <div style={{textAlign:"right"}}>
+              <span className="tag" style={{background:p>=100?`${C.blue1}15`:p>=70?`${C.sky1}15`:`${C.amber1}15`,color:p>=100?C.blue1:p>=70?C.sky1:C.amber2}}>
+                {p>=100?"✓ Meta":`${p}%`}
+              </span>
+            </div>
+            <div style={{textAlign:"right"}}>
+              <div style={{fontSize:13,fontWeight:700,fontFamily:"DM Mono,monospace",color:p>=100?C.ok:dOk?C.sky1:C.danger}}>{p>=100?"—":fmtVal(d,"valor")}</div>
+              <div style={{fontSize:10,marginTop:2,color:p>=100?C.ok:dOk?C.sky2:"#b91c1c"}}>{p>=100?"Meta atingida":dOk?"✓ no ritmo":"⚠ acelerar"}</div>
+            </div>
+          </div>);
+        })}
+      </div>
+      <div style={{marginTop:14,padding:"12px 16px",background:C.blue3,borderRadius:10,border:`1px solid ${C.border}`,display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+        <div style={{fontSize:12,color:C.textSub}}>Diária da unidade: <span style={{color:C.blue1,fontWeight:700,fontFamily:"DM Mono,monospace"}}>{fmtVal(diaria,"valor")}</span></div>
+        <div style={{fontSize:12,color:C.textSub}}>Média por vendedor: <span style={{color:C.amber2,fontWeight:700,fontFamily:"DM Mono,monospace"}}>{fmtVal(diariaPV,"valor")}</span></div>
+        <div style={{fontSize:12,color:C.textSub}}>Dias úteis restantes: <span style={{color:C.amber2,fontWeight:700}}>{dr}</span></div>
+      </div>
+    </div>
+    <div style={{marginTop:16,display:"flex",justifyContent:"flex-end"}}>
+      <button className="btn-primary" style={{background:`linear-gradient(135deg,${tabData.accentColor},${tabData.accentColor2})`}} onClick={()=>setShowModal(true)}>+ Registrar Empréstimo</button>
+    </div>
+    {showModal&&(<Modal title="Registrar Empréstimo" onClose={()=>setShowModal(false)} onConfirm={handleAdd} accentColor={tabData.accentColor}>
+      <SelectField label="Vendedor" value={novoEmp.vendedor} onChange={val=>setNovoEmp(p=>({...p,vendedor:val}))} options={vendedores.map(v=>v.nome)}/>
+      <InputField label="Valor (R$)" value={novoEmp.valor} onChange={val=>setNovoEmp(p=>({...p,valor:val}))} placeholder="Ex: 15000" type="number"/>
+    </Modal>)}
+  </>);
+}
+
+function TabGenerica({tabData,vendedores,setVend,animado}){
+  const [showModal,setShowModal]=useState(false);
+  const [novoReg,setNovoReg]=useState({vendedor:"",quantidade:""});
+  const total=vendedores.reduce((s,v)=>s+v.valor,0);
+  const prog=pct(total,tabData.meta),progS=pct(total,tabData.superMeta);
+  const faltam=Math.max(0,tabData.meta-total),faltamS=Math.max(0,tabData.superMeta-total);
+  const colors=[tabData.accentColor,C.amber1,C.blue1,C.sky1];
+  const corP=prog>=100?tabData.accentColor:prog>=70?tabData.accentColor:prog>=40?C.amber1:C.danger;
+  const statusL=prog>=100?"✓ Meta Batida!":prog>=70?"No Caminho":prog>=40?"Atenção":"Abaixo";
+  function handleAdd(){
+    if(!novoReg.vendedor||!novoReg.quantidade)return;
+    const qtd=parseInt(novoReg.quantidade);if(isNaN(qtd)||qtd<=0)return;
+    setVend(prev=>prev.map(v=>v.nome===novoReg.vendedor?{...v,valor:v.valor+qtd,contratos:v.contratos+qtd}:v));
+    setNovoReg({vendedor:"",quantidade:""});setShowModal(false);
+  }
+  return(<>
+    <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(180px,1fr))",gap:14,marginBottom:14}}>
+      {[
+        {label:"Total Realizado",value:total,sub:`meta: ${tabData.meta} ${tabData.unidade}`,color:corP},
+        {label:"Colaboradores",value:`${vendedores.filter(v=>v.valor>0).length}/${vendedores.length}`,sub:"com registros",color:tabData.accentColor},
+        {label:"Faltam (Meta)",value:faltam,sub:prog>=100?"Meta superada!":`${tabData.unidade} para a meta`,color:faltam===0?tabData.accentColor:C.amber2},
+        {label:"Média",value:(total/vendedores.length).toFixed(1),sub:`${tabData.unidade} por colaborador`,color:C.blue1},
+      ].map((k,i)=>(
+        <div key={i} className="card" style={{padding:"18px 20px"}}>
+          <div style={{fontSize:11,color:C.textSub,fontFamily:"DM Mono,monospace",textTransform:"uppercase",letterSpacing:".08em",marginBottom:6}}>{k.label}</div>
+          <div style={{fontSize:22,fontWeight:700,color:k.color,letterSpacing:"-.02em"}}>{k.value}</div>
+          <div style={{fontSize:12,color:C.muted,marginTop:4}}>{k.sub}</div>
+        </div>
+      ))}
+    </div>
+    <SuperMetaBanner tabData={tabData} progressoSuper={progS} faltamSuper={faltamS} diasRest={null} animado={animado} tipo="quantidade"/>
+    <div style={{display:"grid",gridTemplateColumns:"1fr 1.5fr",gap:14,marginBottom:14}}>
+      <ProgressCard progresso={prog} animado={animado} corP={corP} statusLabel={statusL}
+        metaLabel={`${tabData.meta} ${tabData.unidade}`} realizadoLabel={`${total} ${tabData.unidade}`} accentColor={tabData.accentColor}/>
+      <div className="card" style={{padding:"24px"}}>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:20}}>
+          <div style={{fontSize:12,color:C.textSub,textTransform:"uppercase",letterSpacing:".08em",fontFamily:"DM Mono,monospace"}}>Histórico 2026</div>
+          <div style={{display:"flex",gap:14,fontSize:11,color:C.textSub}}>
+            <span>■ <span style={{color:tabData.accentColor}}>Realizado</span></span>
+            <span>■ <span style={{color:tabData.superMetaColor2}}>Meta</span></span>
+          </div>
+        </div>
+        <HistChart data={tabData.historico} tipo="quantidade" accentColor={tabData.accentColor} accentColor2={tabData.accentColor2} superMetaColor2={tabData.superMetaColor2}/>
+        <HistFooter historico={tabData.historico} tipo="quantidade" accentColor={tabData.accentColor}/>
+      </div>
+    </div>
+    <div className="card" style={{padding:"24px"}}>
+      <div style={{fontSize:12,color:C.textSub,textTransform:"uppercase",letterSpacing:".08em",fontFamily:"DM Mono,monospace",marginBottom:18}}>Ranking · Colaboradores</div>
+      <div style={{display:"grid",gridTemplateColumns:"36px 1fr 180px 100px 90px 100px",gap:14,padding:"6px 14px",marginBottom:6}}>
+        {["","Colaborador","Progresso","Realizado","Status","Super Meta"].map((h,i)=>(
+          <div key={i} style={{fontSize:10,color:C.muted,textTransform:"uppercase",letterSpacing:".08em",fontFamily:"DM Mono,monospace",textAlign:i>=3?"right":"left"}}>{h}</div>
+        ))}
+      </div>
+      <div style={{display:"flex",flexDirection:"column",gap:10}}>
+        {[...vendedores].sort((a,b)=>b.valor-a.valor).map((v,i)=>{
+          const c=colors[i%colors.length],p=pct(v.valor,v.metaInd),pS=pct(v.valor,v.superMetaInd);
+          return(<div key={v.id} className="row-v" style={{display:"grid",gridTemplateColumns:"36px 1fr 180px 100px 90px 100px",
+            alignItems:"center",gap:14,padding:"12px 14px",borderRadius:12,transition:"background .2s",
+            background:i===0?`${tabData.accentColor}0a`:C.blue4,border:i===0?`1px solid ${tabData.accentColor}30`:`1px solid ${C.border}`}}>
+            <div style={{width:36,height:36,borderRadius:"50%",background:`${c}18`,border:`2px solid ${c}44`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:12,fontWeight:700,color:c}}>{v.avatar}</div>
+            <div><div style={{fontWeight:600,fontSize:14,color:C.text}}>{v.nome}</div><div style={{fontSize:12,color:C.muted,marginTop:2}}>meta: {v.metaInd} · super: {v.superMetaInd}</div></div>
+            <div>
+              <div style={{display:"flex",justifyContent:"space-between",marginBottom:5}}>
+                <span style={{fontSize:11,color:C.textSub}}>{v.valor} {tabData.unidade}</span>
+                <span style={{fontSize:11,fontFamily:"DM Mono,monospace",color:c}}>{p}%</span>
+              </div>
+              <MiniBar value={v.valor} max={v.metaInd} color={c} bgColor={tabData.accentBg} tooltipLabel={`${v.valor} / ${v.metaInd} ${tabData.unidade} (${p}%)`}/>
+            </div>
+            <div style={{textAlign:"right"}}><div style={{fontSize:18,fontWeight:700,color:c,fontFamily:"DM Mono,monospace"}}>{v.valor}</div><div style={{fontSize:10,color:C.muted,marginTop:2}}>{tabData.unidade}</div></div>
+            <div style={{textAlign:"right"}}><span className="tag" style={{background:`${c}15`,color:c,border:`1px solid ${c}28`}}>{p>=100?"✓ Meta":`${p}%`}</span></div>
+            <div style={{textAlign:"right"}}>
+              <div style={{fontSize:13,fontWeight:700,color:pS>=100?C.amber2:C.textSub,fontFamily:"DM Mono,monospace"}}>{pS>=100?"🏆 Atingida":`${v.valor}/${v.superMetaInd}`}</div>
+              <div style={{fontSize:10,color:C.muted,marginTop:2}}>{pS>=100?"Super meta batida!":`faltam ${Math.max(0,v.superMetaInd-v.valor)}`}</div>
+            </div>
+          </div>);
+        })}
+      </div>
+    </div>
+    <div style={{marginTop:16,display:"flex",justifyContent:"flex-end"}}>
+      <button className="btn-primary" style={{background:`linear-gradient(135deg,${tabData.accentColor},${tabData.accentColor2})`}} onClick={()=>setShowModal(true)}>+ Registrar {tabData.label}</button>
+    </div>
+    {showModal&&(<Modal title={`Registrar ${tabData.label}`} onClose={()=>setShowModal(false)} onConfirm={handleAdd} accentColor={tabData.accentColor}>
+      <SelectField label="Colaborador" value={novoReg.vendedor} onChange={val=>setNovoReg(p=>({...p,vendedor:val}))} options={vendedores.map(v=>v.nome)}/>
+      <InputField label={`Quantidade (${tabData.unidade})`} value={novoReg.quantidade} onChange={val=>setNovoReg(p=>({...p,quantidade:val}))} placeholder="Ex: 2" type="number"/>
+    </Modal>)}
+  </>);
+}
+
+function Logo(){
+  return(<div style={{display:"flex",alignItems:"center",gap:14}}>
+    <div style={{position:"relative",width:52,height:52,flexShrink:0}}>
+      <svg viewBox="0 0 52 52" width="52" height="52">
+        <defs>
+          <radialGradient id="lg" cx="40%" cy="35%" r="65%">
+            <stop offset="0%" stopColor="#dbeafe"/>
+            <stop offset="100%" stopColor="#bfdbfe"/>
+          </radialGradient>
+          <linearGradient id="tg" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#1d4ed8"/>
+            <stop offset="60%" stopColor="#0ea5e9"/>
+            <stop offset="100%" stopColor="#0d9488"/>
+          </linearGradient>
+        </defs>
+        <circle cx="26" cy="26" r="23" fill="url(#lg)"/>
+        <circle cx="26" cy="26" r="24" fill="none" stroke="#2563eb" strokeWidth="1" opacity="0.4"/>
+        <circle cx="26" cy="26" r="20" fill="none" stroke="#0ea5e9" strokeWidth="0.5" opacity="0.35"/>
+        <path d="M 10 26 A 16 16 0 0 1 42 26" fill="none" stroke="#2563eb" strokeWidth="0.8" opacity="0.3"/>
+        <path d="M 10 26 A 16 16 0 0 0 42 26" fill="none" stroke="#0ea5e9" strokeWidth="0.8" opacity="0.3"/>
+        <text x="26" y="33" textAnchor="middle" fontFamily="Cinzel,serif" fontWeight="700" fontSize="22" fill="url(#tg)" letterSpacing="-1">D</text>
+        <polygon points="26,4 28,6 26,8 24,6" fill="#2563eb" opacity="0.65"/>
+        <polygon points="26,44 28,46 26,48 24,46" fill="#2563eb" opacity="0.65"/>
+        <polygon points="4,26 6,24 8,26 6,28" fill="#0ea5e9" opacity="0.55"/>
+        <polygon points="44,26 46,24 48,26 46,28" fill="#0ea5e9" opacity="0.55"/>
+      </svg>
+      <div style={{position:"absolute",inset:0,borderRadius:"50%",boxShadow:"0 0 18px rgba(37,99,235,.18),0 0 6px rgba(14,165,233,.12)",pointerEvents:"none"}}/>
+    </div>
+    <div>
+      <div style={{fontFamily:"'Cinzel',serif",fontWeight:700,fontSize:18,letterSpacing:".18em",textTransform:"uppercase",
+        background:"linear-gradient(90deg,#1d4ed8 0%,#0ea5e9 50%,#0d9488 100%)",
+        WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent",backgroundClip:"text",lineHeight:1.1}}>Duarte</div>
+      <div style={{fontFamily:"'Cinzel',serif",fontWeight:400,fontSize:10,letterSpacing:".45em",textTransform:"uppercase",color:C.textSub,marginTop:2}}>Productions</div>
+      <div style={{marginTop:5,display:"flex",alignItems:"center",gap:4}}>
+        <div style={{height:1,width:18,background:"linear-gradient(90deg,transparent,#2563eb)"}}/>
+        <div style={{width:3,height:3,borderRadius:"50%",background:"#2563eb",opacity:.55}}/>
+        <div style={{height:1,width:28,background:"linear-gradient(90deg,#0ea5e9,transparent)"}}/>
+      </div>
+    </div>
+  </div>);
+}
+
+function App(){
+  const [abaAtiva,setAbaAtiva]=useState("emprestimos");
+  const [animado,setAnimado]=useState(false);
+  const [showBulk,setShowBulk]=useState(false);
+  const [gs,setGs]=useState({emprestimos:initVend(TD.emprestimos),contas:initVend(TD.contas),cgi:initVend(TD.cgi)});
+  useEffect(()=>{setTimeout(()=>setAnimado(true),100);},[]);
+  function setVend(key){return(upd)=>setGs(prev=>({...prev,[key]:typeof upd==="function"?upd(prev[key]):upd}));}
+  const abas=[
+    {key:"emprestimos",label:"Empréstimos",  icon:"💰",color:C.blue1},
+    {key:"contas",     label:"Contas Ativas",icon:"🏦",color:C.sky1},
+    {key:"cgi",        label:"Indicação CGI",icon:"📋",color:C.teal1},
+  ];
+  const abaAtual=abas.find(a=>a.key===abaAtiva);
+  return(<div style={{minHeight:"100vh",background:C.bg,fontFamily:"'DM Sans',sans-serif",color:C.text,padding:"28px 24px",
+    backgroundImage:"radial-gradient(ellipse at 15% 0%,rgba(37,99,235,.06) 0%,transparent 55%),radial-gradient(ellipse at 85% 100%,rgba(14,165,233,.05) 0%,transparent 55%)"}}>
+    <div style={{marginBottom:28,display:"flex",alignItems:"center",justifyContent:"space-between",flexWrap:"wrap",gap:16}}>
+      <Logo/>
+      <div style={{textAlign:"right"}}>
+        <div style={{fontSize:11,color:C.blue1,fontFamily:"DM Mono,monospace",letterSpacing:".12em",marginBottom:4,textTransform:"uppercase"}}>Bemol Ataíde Teive · Abril 2026</div>
+        <h1 style={{fontSize:24,fontWeight:700,letterSpacing:"-.02em",color:C.text}}>Metas Serviços Financeiros</h1>
+      </div>
+    </div>
+    <div style={{display:"flex",alignItems:"center",gap:12,marginBottom:24,flexWrap:"wrap"}}>
+      <div style={{display:"flex",gap:6,padding:"4px",background:"rgba(255,255,255,.75)",borderRadius:14,border:`1px solid ${C.border}`,boxShadow:"0 1px 8px rgba(37,99,235,.07)"}}>
+        {abas.map(aba=>{
+          const ativo=abaAtiva===aba.key;
+          return(<button key={aba.key} className="tab-btn" onClick={()=>setAbaAtiva(aba.key)} style={{
+            display:"flex",alignItems:"center",gap:8,padding:"10px 20px",borderRadius:10,border:"none",cursor:"pointer",
+            fontFamily:"inherit",fontSize:14,fontWeight:ativo?700:500,
+            background:ativo?`${aba.color}18`:"transparent",color:ativo?aba.color:C.textSub,
+            boxShadow:ativo?`0 0 0 1px ${aba.color}44`:"none"}}>
+            <span>{aba.icon}</span><span>{aba.label}</span>
+            {ativo&&<div style={{width:6,height:6,borderRadius:"50%",background:aba.color,marginLeft:2}}/>}
+          </button>);
+        })}
+      </div>
+      <button onClick={()=>setShowBulk(true)} style={{display:"flex",alignItems:"center",gap:8,padding:"10px 18px",borderRadius:12,cursor:"pointer",
+        fontFamily:"inherit",fontSize:13,fontWeight:600,background:`${abaAtual.color}12`,color:abaAtual.color,
+        border:`1px solid ${abaAtual.color}38`,transition:"all .2s",boxShadow:`0 1px 6px ${abaAtual.color}16`}}>
+        ✏️ Editar dados em lote
+      </button>
+    </div>
+    {abaAtiva==="emprestimos"&&<TabEmprestimos tabData={TD.emprestimos} vendedores={gs.emprestimos} setVend={setVend("emprestimos")} animado={animado}/>}
+    {abaAtiva==="contas"     &&<TabGenerica   tabData={TD.contas}       vendedores={gs.contas}       setVend={setVend("contas")}       animado={animado}/>}
+    {abaAtiva==="cgi"        &&<TabGenerica   tabData={TD.cgi}          vendedores={gs.cgi}          setVend={setVend("cgi")}          animado={animado}/>}
+    {showBulk&&<BulkEditModal abaKey={abaAtiva} abas={abas} globalState={gs} setGlobalState={setGs} onClose={()=>setShowBulk(false)}/>}
+  </div>);
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
